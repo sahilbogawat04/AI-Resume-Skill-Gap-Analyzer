@@ -28,35 +28,252 @@ st.set_page_config(
 # PROFESSIONAL DASHBOARD DESIGN (visual layer only)
 # This CSS changes appearance, not the analysis logic.
 # ---------------------------------------------------------
+
+
+
+# ================= PREMIUM UI DESIGN =================
+
 st.markdown("""
 <style>
-    @import url('https://fonts.googleapis.com/css2?family=DM+Sans:wght@400;500;600;700&family=Manrope:wght@600;700;800&display=swap');
-    html, body, [class*="css"] { font-family: 'DM Sans', sans-serif; }
-    .stApp { background: #f5f7fb; }
-    [data-testid="stHeader"] { background: rgba(245,247,251,0.92); }
-    [data-testid="stSidebar"] { background: #111827; }
-    [data-testid="stSidebar"] * { color: #e5e7eb !important; }
-    [data-testid="stSidebar"] [data-testid="stMarkdownContainer"] p { color: #cbd5e1 !important; }
-    .block-container { padding-top: 2rem; padding-bottom: 3rem; max-width: 1250px; }
-    h1, h2, h3 { font-family: 'Manrope', sans-serif !important; color: #172033; }
-    h1 { letter-spacing: -1.2px; }
-    [data-testid="stMetric"] { background: white; border: 1px solid #e7ebf3; padding: 18px 20px; border-radius: 16px; box-shadow: 0 4px 18px rgba(15,23,42,.04); }
-    [data-testid="stMetricLabel"] { color: #64748b !important; font-weight: 600; }
-    [data-testid="stMetricValue"] { color: #172554 !important; font-family: 'Manrope', sans-serif; }
-    [data-testid="stFileUploader"] section, [data-testid="stTextArea"] textarea { background: white; border-radius: 12px; border-color: #dbe2ee; }
-    .stButton > button, .stDownloadButton > button { border: 0; border-radius: 10px; background: linear-gradient(90deg,#4f46e5,#6d5dfc); color: white; font-weight: 700; padding: .65rem 1.2rem; }
-    .stButton > button:hover, .stDownloadButton > button:hover { background: #4338ca; color: white; border: 0; }
-    [data-testid="stExpander"] { background: white; border: 1px solid #e7ebf3; border-radius: 12px; }
-    [data-testid="stAlert"] { border-radius: 12px; }
-    div[data-testid="stVerticalBlock"] > div:has(> .dashboard-hero) { margin-bottom: 1.2rem; }
-    .dashboard-hero { background: linear-gradient(120deg,#111827 0%,#252b65 55%,#4f46e5 100%); padding: 30px 34px; border-radius: 20px; color: white; margin-bottom: 22px; box-shadow: 0 12px 30px rgba(49,46,129,.16); }
-    .dashboard-hero h1 { color: white !important; font-size: 2.1rem; margin: 0 0 8px 0; }
-    .dashboard-hero p { color: #dbeafe; margin: 0; font-size: 1rem; }
-    .eyebrow { color: #c4b5fd; font-size: .75rem; text-transform: uppercase; letter-spacing: 2px; font-weight: 700; margin-bottom: 10px; }
-    .section-note { color: #64748b; font-size: .92rem; margin-top: -8px; }
-    hr { border-color: #e5eaf2; }
+
+/* ---------- MAIN BACKGROUND ---------- */
+
+.stApp {
+    background: #f5f6fb;
+    color: #20243a;
+    font-family: 'Segoe UI', sans-serif;
+}
+
+/* Main content width and spacing */
+.block-container {
+    max-width: 1250px;
+    padding-top: 2rem;
+    padding-bottom: 3rem;
+}
+
+/* ---------- SIDEBAR ---------- */
+
+[data-testid="stSidebar"] {
+    background: #111827;
+    border-right: 1px solid #252d40;
+}
+
+
+/* ===== SIDEBAR DESIGN FIX ===== */
+
+[data-testid="stSidebar"] {
+    background: #111827 !important;
+}
+
+/* Force all sidebar text to white */
+[data-testid="stSidebar"],
+[data-testid="stSidebar"] p,
+[data-testid="stSidebar"] span,
+[data-testid="stSidebar"] label,
+[data-testid="stSidebar"] div,
+[data-testid="stSidebar"] li,
+[data-testid="stSidebar"] a,
+[data-testid="stSidebar"] h1,
+[data-testid="stSidebar"] h2,
+[data-testid="stSidebar"] h3,
+[data-testid="stSidebar"] strong {
+    color: #f9fafb !important;
+    opacity: 1 !important;
+}
+
+/* Sidebar description */
+[data-testid="stSidebar"] p {
+    color: #cbd5e1 !important;
+}
+
+/* Sidebar navigation hover */
+[data-testid="stSidebar"] a:hover {
+    color: #a78bfa !important;
+}
+
+/* Sidebar horizontal lines */
+[data-testid="stSidebar"] hr {
+    border-color: #374151 !important;
+}
+
+/* Sidebar icons */
+[data-testid="stSidebar"] svg {
+    fill: currentColor;
+    color: #a78bfa !important;
+}
+
+
+[data-testid="stSidebar"] h1,
+[data-testid="stSidebar"] h2,
+[data-testid="stSidebar"] h3 {
+    color: #ffffff !important;
+}
+
+/* ---------- HEADINGS ---------- */
+
+.stApp h1 {
+    color: #24204f !important;
+    font-weight: 800 !important;
+    letter-spacing: -1px;
+}
+
+.stApp h2 {
+    color: #312e81 !important;
+    font-weight: 700 !important;
+}
+
+.stApp h3 {
+    color: #4338ca !important;
+    font-weight: 650 !important;
+}
+
+/* ---------- NORMAL TEXT ---------- */
+
+.stApp p,
+.stApp label,
+.stApp [data-testid="stMarkdownContainer"] {
+    color: #374151;
+}
+
+/* ---------- TEXT AREA ---------- */
+
+.stTextArea textarea {
+    background-color: #ffffff !important;
+    color: #20243a !important;
+    -webkit-text-fill-color: #20243a !important;
+    border: 1px solid #d8dbea !important;
+    border-radius: 12px !important;
+    padding: 15px !important;
+    font-size: 15px !important;
+}
+
+.stTextArea textarea:focus {
+    border: 2px solid #7c3aed !important;
+    box-shadow: 0 0 0 3px rgba(124,58,237,0.12) !important;
+}
+
+/* ---------- TEXT INPUT ---------- */
+
+.stTextInput input {
+    background: #ffffff !important;
+    color: #20243a !important;
+    -webkit-text-fill-color: #20243a !important;
+    border: 1px solid #d8dbea !important;
+    border-radius: 10px !important;
+}
+
+/* ---------- FILE UPLOADER ---------- */
+
+[data-testid="stFileUploader"] {
+    background: #ffffff;
+    border: 1px dashed #8b5cf6;
+    border-radius: 14px;
+    padding: 15px;
+}
+
+[data-testid="stFileUploader"] section {
+    background: #ffffff;
+}
+
+/* ---------- BUTTONS ---------- */
+
+.stButton > button {
+    background: linear-gradient(135deg, #6366f1, #9333ea);
+    color: #ffffff !important;
+    border: none !important;
+    border-radius: 10px !important;
+    padding: 11px 25px !important;
+    font-weight: 650 !important;
+    transition: all 0.25s ease;
+}
+
+.stButton > button:hover {
+    background: linear-gradient(135deg, #4f46e5, #7e22ce);
+    box-shadow: 0 5px 15px rgba(99,102,241,0.3);
+    transform: translateY(-2px);
+}
+
+/* ---------- DOWNLOAD BUTTON ---------- */
+
+.stDownloadButton > button {
+    background: #059669 !important;
+    color: white !important;
+    border: none !important;
+    border-radius: 10px !important;
+    padding: 11px 20px !important;
+    font-weight: 600 !important;
+}
+
+/* ---------- METRIC CARDS ---------- */
+
+[data-testid="stMetric"] {
+    background: #ffffff;
+    border: 1px solid #e5e7eb;
+    border-radius: 15px;
+    padding: 20px;
+    box-shadow: 0 4px 15px rgba(31,41,55,0.04);
+}
+
+[data-testid="stMetricLabel"] {
+    color: #6b7280 !important;
+}
+
+[data-testid="stMetricValue"] {
+    color: #4f46e5 !important;
+    font-weight: 750 !important;
+}
+
+/* ---------- EXPANDERS ---------- */
+
+[data-testid="stExpander"] {
+    background: #ffffff;
+    border: 1px solid #e5e7eb;
+    border-radius: 12px;
+}
+
+/* ---------- DATAFRAMES ---------- */
+
+[data-testid="stDataFrame"] {
+    border: 1px solid #e5e7eb;
+    border-radius: 12px;
+    overflow: hidden;
+}
+
+/* ---------- TABS ---------- */
+
+.stTabs [data-baseweb="tab"] {
+    color: #4b5563;
+    font-weight: 600;
+}
+
+.stTabs [aria-selected="true"] {
+    color: #6d28d9 !important;
+}
+
+/* ---------- DIVIDERS ---------- */
+
+hr {
+    border-color: #e5e7eb !important;
+}
+
+/* ---------- SCROLLBAR ---------- */
+
+::-webkit-scrollbar {
+    width: 8px;
+}
+
+::-webkit-scrollbar-thumb {
+    background: #a78bfa;
+    border-radius: 10px;
+}
+
 </style>
 """, unsafe_allow_html=True)
+
+# =====================================================
+
+
+
 
 # Sidebar branding and quick guide
 with st.sidebar:
