@@ -1,5 +1,6 @@
 # AI-Powered Resume & Job Skill Gap Analyzer
 
+Deployed url of the same - https://ai-resume-skill-gap-analyzer-jcosxmm8rdzqqmtdg8v7ad.streamlit.app/
 An interactive Python application that analyzes resumes against job descriptions, identifies matching and missing skills, and provides personalized learning recommendations.
 
 ## Features
