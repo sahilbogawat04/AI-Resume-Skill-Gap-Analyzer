@@ -1,103 +1,215 @@
-# AI-Powered Resume & Job Skill Gap Analyzer
+# 🤖 AI-Powered Resume & Job Skill Gap Analyzer
 
-Deployed url of the same - https://ai-resume-skill-gap-analyzer-jcosxmm8rdzqqmtdg8v7ad.streamlit.app/
-An interactive Python application that analyzes resumes against job descriptions, identifies matching and missing skills, and provides personalized learning recommendations.
+An interactive AI/ML-powered web application built using Python and Streamlit that analyzes resumes against job descriptions, identifies matching and missing skills, evaluates semantic relevance, and provides insights to help candidates improve their employability.
 
-## Features
+## 🌐 Live Demo
 
-- **Resume Upload:** Supports PDF and DOCX files.
-- **Skill Extraction:** Extracts technical skills from resumes and job descriptions.
-- **Skill Matching:** Identifies matching and missing skills.
-- **Match Percentage:** Calculates how closely a resume matches a job description.
-- **Interactive Dashboard:** Displays skill analysis using charts and metrics.
-- **ESCO API Integration:** Retrieves additional information about missing skills.
-- **Learning Roadmap:** Suggests learning resources and skills to improve.
-- **Analysis History:** Maintains previous analyses during the current session.
-- **PDF Report:** Generates a downloadable analysis report.
+**Try the application here:**
 
-## Tech Stack
+[AI-Powered Resume & Job Skill Gap Analyzer](https://ai-resume-skill-gap-analyzer-jcosxmm8rdzqqmtdg8v7ad.streamlit.app/)
 
-- Python
-- Streamlit
-- Requests
-- Matplotlib
-- PyPDF
-- Python-docx
-- ReportLab
-- ESCO API
+## 📌 Project Overview
 
-## Installation and Setup
+Finding out whether your resume matches a job description can be challenging.
 
-1. Clone this repository:
+This project aims to simplify that process by allowing users to upload their resumes and compare them with specific job descriptions.
 
-   ```bash
-   git clone YOUR_GITHUB_REPOSITORY_URL
-   ```
+The application extracts relevant skills, identifies skill gaps, calculates a job skill match percentage, and uses semantic analysis to understand the contextual similarity between resume content and job requirements.
 
-2. Navigate to the project folder:
+It also provides visual insights, learning recommendations, and downloadable PDF reports.
 
-   ```bash
-   cd YOUR_PROJECT_FOLDER
-   ```
+## ✨ Features
 
-3. Create a virtual environment:
+### 1. Resume Upload and Text Extraction
+- Upload resumes in PDF and DOCX formats.
+- Extract text from uploaded documents.
+- Process resume content for further analysis.
 
-   ```bash
-   python -m venv .venv
-   ```
+### 2. Skill Extraction
+- Extract technical skills from resumes and job descriptions.
+- Identify skills using Python regular expressions and a predefined skill dictionary.
+- Recognize common skill aliases.
 
-4. Activate the environment on Windows:
+### 3. Job Skill Matching
+- Identify matching skills between the resume and job description.
+- Detect missing or unmatched skills.
+- Calculate an overall job skill match percentage.
 
-   ```bash
-   .venv\Scripts\activate
-   ```
+### 4. AI-Based Semantic Analysis
+- Uses Sentence Transformers for semantic text analysis.
+- Implements the `all-MiniLM-L6-v2` model.
+- Uses cosine similarity to compare job requirements with resume content.
+- Identifies potentially relevant resume evidence.
 
-5. Install dependencies:
+### 5. Resume Section Detection
+Detects the presence of important resume sections:
+- Skills
+- Projects
+- Education
+- Experience
+- Certifications
 
-   ```bash
-   pip install -r requirements.txt
-   ```
+Displays section coverage to help users identify missing sections.
 
-6. Run the application:
+### 6. ESCO API Integration
+- Uses the European Skills, Competences, Qualifications and Occupations (ESCO) API.
+- Searches for relevant skills.
+- Helps provide additional information about missing skills.
 
-   ```bash
-   streamlit run main.py
-   ```
+### 7. Learning Recommendations
+- Provides learning roadmaps for identified skill gaps.
+- Suggests topics and learning resources to help users improve their skills.
 
-## How It Works
+### 8. Data Visualization
+- Displays matching and missing skill information.
+- Uses charts to make analysis results easier to understand.
+- Provides visual insights into resume-job compatibility.
 
-1. Upload your resume in PDF or DOCX format.
-2. Paste the target job description.
-3. Click the Analyze button.
-4. View matching skills, missing skills, and match percentage.
-5. Explore ESCO skill information and the recommended learning roadmap.
-6. Download your analysis report as a PDF.
+### 9. PDF Report Generation
+- Generates downloadable PDF reports.
+- Includes resume analysis results, matching skills, missing skills, and match percentage.
 
-## Project Structure
+### 10. Analysis History
+- Maintains a session-based history of previous resume analyses.
+- Allows users to review earlier analysis results during the session.
+
+### 11. Interactive Streamlit Dashboard
+- User-friendly interface.
+- Custom styling and dashboard layout.
+- Interactive analysis results.
+
+## 🛠️ Technologies Used
+
+| Technology | Purpose |
+|---|---|
+| Python | Core programming language |
+| Streamlit | Web application development |
+| Sentence Transformers | Semantic text analysis |
+| Scikit-learn utilities / cosine similarity | Similarity-based comparison |
+| Regular Expressions | Skill extraction |
+| Pandas | Data handling |
+| Matplotlib | Data visualization |
+| PyPDF | PDF text extraction |
+| python-docx | DOCX text extraction |
+| ReportLab | PDF report generation |
+| Requests | API integration |
+| ESCO API | Skill information retrieval |
+| Git & GitHub | Version control and project hosting |
+| Streamlit Community Cloud | Application deployment |
+
+## ⚙️ Installation and Setup
+
+Follow these steps to run the project locally.
+
+### 1. Clone the repository
+
+```bash
+git clone https://github.com/sahilbogawat04/AI-Resume-Skill-Gap-Analyzer.git
+```
+
+### 2. Navigate to the project directory
+
+```bash
+cd AI-Resume-Skill-Gap-Analyzer
+```
+
+### 3. Create a virtual environment
+
+```bash
+python -m venv .venv
+```
+
+### 4. Activate the virtual environment
+
+**Windows:**
+
+```bash
+.venv\Scripts\activate
+```
+
+### 5. Install dependencies
+
+```bash
+pip install -r requirements.txt
+```
+
+### 6. Run the application
+
+```bash
+streamlit run main.py
+```
+
+The application will open in your browser.
+
+**Note:** The Sentence Transformers model may need to download the first time the application runs.
+
+## 📖 How to Use
+
+1. Open the application.
+2. Upload your resume in PDF or DOCX format.
+3. Paste the job description into the provided text area.
+4. Click the **Analyze Skills** button.
+5. View matching skills and missing skills.
+6. Explore the job skill match percentage.
+7. Review semantic analysis results.
+8. Check resume section coverage.
+9. Explore learning recommendations.
+10. Download your resume analysis report as a PDF.
+
+## 📂 Project Structure
 
 ```text
 AI-Resume-Skill-Gap-Analyzer/
 │
 ├── main.py
+│   └── Main Streamlit application
+│
 ├── requirements.txt
-├── README.md
-├── .gitignore
-└── .venv/
+│   └── Project dependencies
+│
+└── README.md
+    └── Project documentation
 ```
 
-## Current Limitations
+## 🧠 Concepts Learned
 
-- Skill matching currently uses keyword-based extraction rather than a trained machine learning model.
-- ESCO information requires an internet connection.
-- Analysis history is maintained for the current Streamlit session.
+This project helped me gain practical experience with:
 
-## Future Improvements
+- Python programming and functions
+- File handling and document processing
+- Regular expressions
+- API integration
+- Natural Language Processing fundamentals
+- Sentence Transformers
+- Semantic similarity and cosine similarity
+- Data visualization
+- Streamlit application development
+- Git and GitHub
+- Application deployment
 
-- Semantic skill matching using NLP.
-- Machine learning-based resume analysis.
-- Persistent user analysis history.
-- More detailed career and job recommendations.
+## ⚠️ Limitations
 
-## Author
+- Skill extraction depends partly on a predefined skill dictionary.
+- Semantic similarity scores indicate textual similarity, not guaranteed skill proficiency.
+- Resume section coverage checks for section headings and does not measure overall resume quality.
+- Analysis results should be treated as guidance rather than a definitive hiring assessment.
+
+## 🚀 Future Scope
+
+Possible future improvements include:
+
+- More advanced resume analysis.
+- Improved skill extraction.
+- Additional job role recommendations.
+- Enhanced semantic matching.
+- More comprehensive resume feedback.
+
+## 👨‍💻 Author
 
 Developed as an AI/ML engineering portfolio project.
+
+**GitHub:** [sahilbogawat04](https://github.com/sahilbogawat04)
+
+**Project Repository:** [AI-Resume-Skill-Gap-Analyzer](https://github.com/sahilbogawat04/AI-Resume-Skill-Gap-Analyzer)
+
+**Live Application:** [Try SkillMatch AI](https://ai-resume-skill-gap-analyzer-jcosxmm8rdzqqmtdg8v7ad.streamlit.app/)
