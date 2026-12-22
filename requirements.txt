@@ -4,3 +4,4 @@ matplotlib
 pypdf
 python-docx
 reportlab
+sentence-transformers
