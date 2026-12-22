@@ -3,6 +3,8 @@ import requests
 import re
 import matplotlib.pyplot as plt
 
+from sentence_transformers import SentenceTransformer, util
+
 from io import BytesIO
 from pypdf import PdfReader
 from docx import Document
@@ -23,6 +25,15 @@ st.set_page_config(
     page_icon="📄",
     layout="wide"
 )
+
+
+# ---------------------------------------------------------
+# LOAD THE PRETRAINED SEMANTIC AI MODEL
+# Streamlit caches this model so it is not reloaded on every rerun.
+# ---------------------------------------------------------
+@st.cache_resource
+def load_semantic_model():
+    return SentenceTransformer("all-MiniLM-L6-v2")
 
 # ---------------------------------------------------------
 # PROFESSIONAL DASHBOARD DESIGN (visual layer only)
@@ -517,7 +528,85 @@ def extract_resume_text(uploaded_file):
 
 
 # ---------------------------------------------------------
-# 5. FIND SKILLS USING OUR SKILL DICTIONARY
+# 5. DETECT IMPORTANT RESUME SECTIONS
+# This checks section-heading lines, not random mentions in paragraphs.
+# ---------------------------------------------------------
+RESUME_SECTION_KEYWORDS = {
+    "Skills": [
+        "skills",
+        "technical skills",
+        "key skills",
+        "core competencies"
+    ],
+    "Projects": [
+        "projects",
+        "personal projects",
+        "academic projects",
+        "project experience"
+    ],
+    "Education": [
+        "education",
+        "academic background",
+        "educational qualification",
+        "qualifications"
+    ],
+    "Experience": [
+        "experience",
+        "work experience",
+        "professional experience",
+        "internship",
+        "internships"
+    ],
+    "Certifications": [
+        "certifications",
+        "certificates",
+        "licenses and certifications"
+    ]
+}
+
+
+def detect_resume_sections(resume_text):
+    """
+    Detect common resume sections by checking individual heading lines.
+    Returns the standard section names that were found.
+    """
+    detected_sections = []
+
+    # Normalize each line so headings like "TECHNICAL SKILLS:" are recognized.
+    resume_lines = [
+        re.sub(r"[:|\\-]+$", "", line.strip().lower()).strip()
+        for line in resume_text.splitlines()
+        if line.strip()
+    ]
+
+    for section, heading_variants in RESUME_SECTION_KEYWORDS.items():
+        normalized_variants = {
+            re.sub(r"[:|\\-]+$", "", heading.lower()).strip()
+            for heading in heading_variants
+        }
+
+        if any(line in normalized_variants for line in resume_lines):
+            detected_sections.append(section)
+
+    return detected_sections
+
+
+def calculate_section_coverage(detected_sections):
+    """
+    Calculate the percentage of the five tracked section types detected.
+    This measures section presence only, not resume quality.
+    """
+    total_sections = len(RESUME_SECTION_KEYWORDS)
+    detected_count = len(set(detected_sections))
+
+    if total_sections == 0:
+        return 0.0
+
+    return round((detected_count / total_sections) * 100, 1)
+
+
+# ---------------------------------------------------------
+# 6. FIND SKILLS USING OUR SKILL DICTIONARY
 # This is keyword-based matching, not AI understanding.
 # ---------------------------------------------------------
 def extract_skills(text):
@@ -540,7 +629,64 @@ def extract_skills(text):
 
 
 # ---------------------------------------------------------
-# 6. SEARCH ESCO FOR ONE MISSING SKILL
+# 7. SEMANTIC ANALYSIS USING SENTENCE TRANSFORMERS
+# This finds the closest resume sentence for each job skill.
+# It provides supporting evidence; it does NOT replace keyword matching.
+# ---------------------------------------------------------
+def analyze_semantic_evidence(resume_text, job_requirements, model):
+    # Split the resume into smaller text sections/sentences.
+    resume_chunks = [
+        chunk.strip()
+        for chunk in re.split(r"[.!?\n]+", resume_text)
+        if chunk.strip()
+    ]
+
+    if not resume_chunks or not job_requirements:
+        return []
+
+    # Convert resume sentences and job requirements into embeddings.
+    resume_embeddings = model.encode(
+        resume_chunks,
+        convert_to_tensor=True
+    )
+
+    job_embeddings = model.encode(
+        job_requirements,
+        convert_to_tensor=True
+    )
+
+    # Compare each job requirement with every resume sentence.
+    similarity_matrix = util.cos_sim(
+        job_embeddings,
+        resume_embeddings
+    )
+
+    semantic_results = []
+
+    # These are initial interpretation thresholds for experimentation.
+    # They are not scientifically validated skill-detection boundaries.
+    for index, requirement in enumerate(job_requirements):
+        best_index = similarity_matrix[index].argmax().item()
+        best_score = similarity_matrix[index][best_index].item()
+
+        if best_score >= 0.75:
+            interpretation = "Strong text similarity"
+        elif best_score >= 0.50:
+            interpretation = "Moderate text similarity"
+        else:
+            interpretation = "Low text similarity"
+
+        semantic_results.append({
+            "Job requirement": requirement,
+            "Closest resume text": resume_chunks[best_index],
+            "Cosine similarity": round(best_score, 3),
+            "Interpretation": interpretation
+        })
+
+    return semantic_results
+
+# ---------------------------------------------------------
+# 8. SEARCH ESCO FOR ONE MISSING SKILL
 # ESCO is an external skills and occupations database.
 # ---------------------------------------------------------
 def search_esco_skill(skill_name):
@@ -589,7 +735,7 @@ def search_esco_skill(skill_name):
 
 
 # ---------------------------------------------------------
-# 7. CREATE A PDF REPORT
+# 9. CREATE A PDF REPORT
 # The PDF includes skill analysis and ESCO search results.
 # ---------------------------------------------------------
 def create_pdf_report(
@@ -695,7 +841,7 @@ def create_pdf_report(
 
 
 # ---------------------------------------------------------
-# 8. USER INPUT: RESUME AND JOB DESCRIPTION
+# 10. USER INPUT: RESUME AND JOB DESCRIPTION
 # ---------------------------------------------------------
 st.subheader("1. Upload Your Resume")
 
@@ -713,7 +859,7 @@ job_description = st.text_area(
 
 
 # ---------------------------------------------------------
-# 9. ANALYZE BUTTON: RUN THE COMPLETE WORKFLOW
+# 11. ANALYZE BUTTON: RUN THE COMPLETE WORKFLOW
 # ---------------------------------------------------------
 if st.button("Analyze Skills"):
 
@@ -728,6 +874,16 @@ if st.button("Analyze Skills"):
             # Step 1: Extract resume text.
             resume_text = extract_resume_text(resume)
 
+            # TEMPORARY DEBUG VIEW: inspect exactly what was extracted.
+            # This does not change the resume text or the analysis results.
+            with st.expander("🔍 View extracted resume text (debug)"):
+                st.write(
+                    "This is the raw text extracted from your uploaded file, "
+                    "before semantic analysis. Check whether words or lines "
+                    "look incomplete or incorrectly arranged."
+                )
+                st.text(resume_text)
+
             if not resume_text.strip():
                 st.warning(
                     "No readable text found in the resume. "
@@ -735,11 +891,15 @@ if st.button("Analyze Skills"):
                 )
                 st.stop()
 
-            # Step 2: Find skills in resume and job description.
+            # Step 2: Detect the main sections present in the resume.
+            detected_sections = detect_resume_sections(resume_text)
+            section_coverage = calculate_section_coverage(detected_sections)
+
+            # Step 3: Find skills in resume and job description.
             resume_skills = extract_skills(resume_text)
             required_skills = extract_skills(job_description)
 
-            # Step 3: Compare skills.
+            # Step 4: Compare skills.
             matching_skills = [
                 skill for skill in required_skills
                 if skill in resume_skills
@@ -750,7 +910,7 @@ if st.button("Analyze Skills"):
                 if skill not in resume_skills
             ]
 
-            # Step 4: Calculate the match percentage safely.
+            # Step 5: Calculate the match percentage safely.
             if required_skills:
                 match_percentage = (
                     len(matching_skills) / len(required_skills)
@@ -758,7 +918,20 @@ if st.button("Analyze Skills"):
             else:
                 match_percentage = 0
 
-            # Step 5: Display the dashboard.
+            # Step 6: Run semantic analysis as supporting evidence.
+            # The original keyword-based match percentage remains unchanged.
+            semantic_results = []
+
+            if required_skills:
+                with st.spinner("AI model is comparing resume context..."):
+                    semantic_model = load_semantic_model()
+                    semantic_results = analyze_semantic_evidence(
+                        resume_text,
+                        required_skills,
+                        semantic_model
+                    )
+
+            # Step 7: Display the dashboard.
             st.subheader("📊 Skill Analysis Dashboard")
 
             st.bar_chart({
@@ -799,7 +972,82 @@ if st.button("Analyze Skills"):
 
             st.metric("Job Skill Match", f"{match_percentage:.1f}%")
 
-            # Step 6: Send each missing skill to ESCO.
+            # Display resume section detection and section coverage.
+            st.subheader("📄 Resume Strength: Section Coverage")
+            st.write(
+                "This checks whether common resume sections are present. "
+                "It does not judge the quality of their content."
+            )
+
+            section_col1, section_col2 = st.columns(2)
+            with section_col1:
+                st.metric("Resume Section Coverage", f"{section_coverage:.1f}%")
+            with section_col2:
+                st.metric(
+                    "Sections Detected",
+                    f"{len(detected_sections)} / {len(RESUME_SECTION_KEYWORDS)}"
+                )
+
+            section_status = []
+            for section in RESUME_SECTION_KEYWORDS:
+                status = "Detected" if section in detected_sections else "Not detected"
+                section_status.append({
+                    "Resume section": section,
+                    "Status": status
+                })
+
+            st.dataframe(section_status, use_container_width=True)
+
+            if detected_sections:
+                st.success(
+                    "Sections found: " + ", ".join(detected_sections)
+                )
+            else:
+                st.info(
+                    "No recognized section headings were detected. "
+                    "Try using standard headings such as Skills, Projects, "
+                    "Education, Experience or Certifications."
+                )
+
+            st.caption(
+                "Section coverage is calculated from five common section types. "
+                "It measures heading presence only; it is not an overall resume "
+                "quality score."
+            )
+
+            # Display AI semantic evidence separately from confirmed keyword matches.
+            st.subheader("🤖 AI Semantic Analysis")
+            st.write(
+                "The Sentence Transformer model compares the meaning of each "
+                "job requirement with text from your resume and shows the "
+                "closest text it found."
+            )
+
+            if semantic_results:
+                st.dataframe(semantic_results, use_container_width=True)
+
+                st.markdown("**How to read the interpretation:**")
+                st.write("- **Strong text similarity:** the requirement and resume text are closely related.")
+                st.write("- **Moderate text similarity:** the texts are somewhat related and should be checked manually.")
+                st.write("- **Low text similarity:** the model found little textual similarity.")
+
+            else:
+                st.info(
+                    "Semantic analysis could not run because no recognized "
+                    "job skills or readable resume text were available."
+                )
+
+            st.caption(
+                "The interpretation uses experimental similarity thresholds: "
+                "0.75 and above = strong, 0.50 to below 0.75 = moderate, and "
+                "below 0.50 = low text similarity. These thresholds are not "
+                "validated skill-detection boundaries. Cosine similarity is "
+                "not a probability or proof that you possess a skill. Related "
+                "skills can receive high scores. The keyword-based results "
+                "above remain the basis of the match percentage and skill-gap list."
+            )
+
+            # Step 7: Send each missing skill to ESCO.
             st.subheader("ESCO Skill Information")
             esco_information = {}
 
@@ -855,7 +1103,9 @@ if st.button("Analyze Skills"):
                 "required_skills": required_skills.copy(),
                 "matching_skills": matching_skills.copy(),
                 "missing_skills": missing_skills.copy(),
-                "match_percentage": round(match_percentage, 1)
+                "match_percentage": round(match_percentage, 1),
+                "detected_sections": detected_sections.copy(),
+                "section_coverage": section_coverage
             })
 
             st.caption(
@@ -887,7 +1137,7 @@ if st.button("Analyze Skills"):
 
 
 # ---------------------------------------------------------
-# 10. DISPLAY ANALYSIS HISTORY
+# 12. DISPLAY ANALYSIS HISTORY
 # ---------------------------------------------------------
 st.subheader("Analysis History")
 
@@ -916,6 +1166,14 @@ if st.session_state.analysis_history:
             st.write(
                 "Match Percentage:",
                 f'{analysis["match_percentage"]}%'
+            )
+            st.write(
+                "Detected Resume Sections:",
+                ", ".join(analysis.get("detected_sections", [])) or "None"
+            )
+            st.write(
+                "Resume Section Coverage:",
+                f'{analysis.get("section_coverage", 0.0):.1f}%'
             )
 else:
     st.info("No analysis history available yet.")
